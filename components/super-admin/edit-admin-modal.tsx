@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { X } from "lucide-react"
+import { X, Eye, EyeOff } from "lucide-react"
 import { useDataStore, type Admin } from "@/lib/data-store"
 
 interface EditAdminModalProps {
@@ -17,6 +17,8 @@ interface EditAdminModalProps {
 export default function EditAdminModal({ admin, onClose }: EditAdminModalProps) {
   const [name, setName] = useState(admin.name)
   const [email, setEmail] = useState(admin.email)
+  const [password, setPassword] = useState(admin.password || "")
+  const [showPassword, setShowPassword] = useState(false)
   const [status, setStatus] = useState<"active" | "inactive">(admin.status)
   const [district, setDistrict] = useState(admin.district)
   const { updateAdmin, districts } = useDataStore()
@@ -25,6 +27,7 @@ export default function EditAdminModal({ admin, onClose }: EditAdminModalProps) 
     updateAdmin(admin.id, {
       name,
       email,
+      password,
       status,
       district,
     })
@@ -52,6 +55,28 @@ export default function EditAdminModal({ admin, onClose }: EditAdminModalProps) 
           <div>
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" />
+          </div>
+
+          {/* Password */}
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <div className="relative mt-1">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {/* District */}

@@ -2,9 +2,11 @@
 
 import type React from "react"
 import { useRouter } from "next/navigation"
-import { LogOut, Shield } from "lucide-react"
+import { LogOut, Shield, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useDataStore } from "@/lib/data-store"
+import { useState } from "react"
+import ChangePasswordModal from "@/components/admin/change-password-modal"
 
 interface SuperAdminLayoutProps {
   currentView: string
@@ -15,6 +17,8 @@ interface SuperAdminLayoutProps {
 export default function SuperAdminLayout({ currentView, setCurrentView, children }: SuperAdminLayoutProps) {
   const { logout } = useDataStore()
   const router = useRouter()
+  const { currentUser } = useDataStore()
+  const [showSettings, setShowSettings] = useState(false)
 
   const handleLogout = () => {
     logout()
@@ -40,6 +44,10 @@ export default function SuperAdminLayout({ currentView, setCurrentView, children
                 <p className="font-semibold">Super Administrator</p>
                 <p className="text-primary-foreground/80">Full Access</p>
               </div>
+              <Button variant="outline" size="sm" onClick={() => setShowSettings(true)} className="gap-2 bg-transparent">
+                <Settings className="w-4 h-4" />
+                Settings
+              </Button>
               <Button variant="outline" size="sm" onClick={handleLogout} className="gap-2 bg-transparent">
                 <LogOut className="w-4 h-4" />
                 Logout
@@ -90,6 +98,14 @@ export default function SuperAdminLayout({ currentView, setCurrentView, children
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">{children}</main>
+
+      {showSettings && currentUser && currentUser.role === "super-admin" && (
+        <ChangePasswordModal
+          adminId={currentUser.id}
+          currentEmail={currentUser.email}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
     </div>
   )
 }

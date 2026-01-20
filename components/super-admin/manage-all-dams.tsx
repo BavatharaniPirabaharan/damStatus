@@ -1,11 +1,15 @@
 "use client"
 
+import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { AlertCircle } from "lucide-react"
-import { useDataStore } from "@/lib/data-store"
+import { AlertCircle, Edit2, Trash2 } from "lucide-react"
+import { useDataStore, type Dam } from "@/lib/data-store"
+import { Button } from "@/components/ui/button"
+import EditDamModal from "@/components/admin/edit-dam-modal"
 
 export default function ManageAllDams() {
-  const { dams } = useDataStore()
+  const { dams, deleteDam } = useDataStore()
+  const [selectedDam, setSelectedDam] = useState<Dam | null>(null)
 
   const getStatusColor = (status: "good" | "caution" | "critical") => {
     switch (status) {
@@ -41,6 +45,7 @@ export default function ManageAllDams() {
                   <th className="text-left px-6 py-4 font-semibold text-sm text-foreground">Water Level</th>
                   <th className="text-left px-6 py-4 font-semibold text-sm text-foreground">Max Capacity</th>
                   <th className="text-left px-6 py-4 font-semibold text-sm text-foreground">Status</th>
+                  <th className="text-left px-6 py-4 font-semibold text-sm text-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -70,12 +75,31 @@ export default function ManageAllDams() {
                           {dam.status.toUpperCase()}
                         </div>
                       </td>
+                      <td className="px-6 py-4">
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm" className="gap-2" onClick={() => setSelectedDam(dam)}>
+                            <Edit2 className="w-4 h-4" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="gap-2"
+                            onClick={() => {
+                              if (confirm(`Delete \"${dam.name}\"? This cannot be undone.`)) deleteDam(dam.id)
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            Delete
+                          </Button>
+                        </div>
+                      </td>
                     </tr>
                   )
                 })}
                 {dams.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
+                    <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
                       No dams found. Admins can add dams from their dashboard.
                     </td>
                   </tr>
@@ -85,6 +109,8 @@ export default function ManageAllDams() {
           </div>
         </CardContent>
       </Card>
+
+      {selectedDam && <EditDamModal dam={selectedDam} onClose={() => setSelectedDam(null)} />}
     </div>
   )
 }

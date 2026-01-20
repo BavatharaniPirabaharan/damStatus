@@ -32,6 +32,9 @@ export default function AddDamModal({ district, onClose }: AddDamModalProps) {
   const [btlFt, setBtlFt] = useState(0)
   const [capacityAtFslMcm, setCapacityAtFslMcm] = useState(0)
   const [manualStatus, setManualStatus] = useState<"good" | "caution" | "critical" | "">("")
+  const [inflow, setInflow] = useState(0)
+  const [outflow, setOutflow] = useState(0)
+  const [gates, setGates] = useState<{ gateNumber: number }[]>([{ gateNumber: 1 }])
   const { addDam } = useDataStore()
 
   const handleSave = () => {
@@ -53,6 +56,9 @@ export default function AddDamModal({ district, onClose }: AddDamModalProps) {
       currentLevelFt: currentLevelFt || undefined,
       dischargeRateMcmPerHour: dischargeRate || undefined,
       gateOpenings: gateOpenings || undefined,
+      inflowMcmPerHour: inflow || undefined,
+      outflowMcmPerHour: outflow || undefined,
+      gates,
       fslFt: fslFt || undefined,
       hflFt: hflFt || undefined,
       btlFt: btlFt || undefined,
@@ -142,6 +148,16 @@ export default function AddDamModal({ district, onClose }: AddDamModalProps) {
             />
           </div>
 
+          <div>
+            <Label htmlFor="inflow">Inflow (MCM/hr)</Label>
+            <Input id="inflow" type="number" min="0" value={inflow} onChange={(e) => setInflow(Number(e.target.value))} className="mt-1" />
+          </div>
+
+          <div>
+            <Label htmlFor="outflow">Outflow (MCM/hr)</Label>
+            <Input id="outflow" type="number" min="0" value={outflow} onChange={(e) => setOutflow(Number(e.target.value))} className="mt-1" />
+          </div>
+
           {/* Status Selection */}
           <div>
             <Label htmlFor="manualStatus">Dam Status *</Label>
@@ -164,6 +180,18 @@ export default function AddDamModal({ district, onClose }: AddDamModalProps) {
                 ? `Status will be set to: ${manualStatus.toUpperCase()}`
                 : "Status will be automatically calculated based on water level"}
             </p>
+          </div>
+
+          <div className="border rounded-lg p-4 space-y-2">
+            <p className="font-semibold text-foreground">Gates</p>
+            <p className="text-xs text-muted-foreground">Default is 1 gate. Super admin can add more gates later.</p>
+            <div className="flex flex-wrap gap-2">
+              {gates.map((g, idx) => (
+                <div key={`${g.gateNumber}-${idx}`} className="px-3 py-1 rounded-full border text-sm">
+                  Gate #{g.gateNumber}
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center justify-between p-4 border rounded-lg">

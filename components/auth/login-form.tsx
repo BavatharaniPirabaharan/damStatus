@@ -8,6 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useDataStore } from "@/lib/data-store"
 import { useRouter } from "next/navigation"
 import { AlertCircle } from "lucide-react"
+import ForgotPassword from "@/components/auth/forgot-password"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 interface LoginFormProps {
   role: "admin" | "super-admin"
@@ -80,6 +82,22 @@ export default function LoginForm({ role, redirectPath }: LoginFormProps) {
       <Button type="submit" className="w-full" disabled={isLoading}>
         {isLoading ? "Logging in..." : "Login"}
       </Button>
+
+      <div className="text-center">
+        <Dialog>
+          <DialogTrigger asChild>
+            <button type="button" className="text-sm text-primary hover:underline">
+              Forgot password?
+            </button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reset password</DialogTitle>
+            </DialogHeader>
+            <ForgotPassword />
+          </DialogContent>
+        </Dialog>
+      </div>
     </form>
   )
 }

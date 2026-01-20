@@ -34,7 +34,11 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
   const [manualStatus, setManualStatus] = useState<"good" | "caution" | "critical" | "">(
     dam.manualStatus || ""
   )
-  const { updateDam } = useDataStore()
+  const { updateDam, isSuperAdmin, districts } = useDataStore()
+  const [district, setDistrict] = useState(dam.district)
+  const [inflow, setInflow] = useState(dam.inflowMcmPerHour ?? 0)
+  const [outflow, setOutflow] = useState(dam.outflowMcmPerHour ?? 0)
+  const [gates, setGates] = useState<{ gateNumber: number }[]>(dam.gates || [{ gateNumber: 1 }])
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -54,6 +58,7 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
 
     updateDam(dam.id, {
       name: name.trim(),
+      district: isSuperAdmin ? district : dam.district,
       waterlevel,
       maxCapacity,
       gateOpenThreshold,
@@ -64,6 +69,9 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
       currentLevelFt: currentLevelFt || undefined,
       dischargeRateMcmPerHour: dischargeRate || undefined,
       gateOpenings: gateOpenings || undefined,
+      inflowMcmPerHour: inflow || undefined,
+      outflowMcmPerHour: outflow || undefined,
+      gates: isSuperAdmin ? gates : dam.gates,
       fslFt: fslFt || undefined,
       hflFt: hflFt || undefined,
       btlFt: btlFt || undefined,
@@ -106,6 +114,25 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
               required
             />
           </div>
+
+          {/* District (super admin only) */}
+          {isSuperAdmin && (
+            <div>
+              <Label htmlFor="district">District</Label>
+              <Select value={district} onValueChange={setDistrict}>
+                <SelectTrigger id="district" className="mt-1">
+                  <SelectValue placeholder="Select district" />
+                </SelectTrigger>
+                <SelectContent>
+                  {districts.map((d) => (
+                    <SelectItem key={d.id} value={d.name}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           {/* Current Status */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -179,6 +206,16 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
             </div>
 
             <div>
+              <Label htmlFor="inflow">Inflow (MCM/hr)</Label>
+              <Input id="inflow" type="number" min="0" value={inflow} onChange={(e) => setInflow(Number(e.target.value))} className="mt-1" />
+            </div>
+
+            <div>
+              <Label htmlFor="outflow">Outflow (MCM/hr)</Label>
+              <Input id="outflow" type="number" min="0" value={outflow} onChange={(e) => setOutflow(Number(e.target.value))} className="mt-1" />
+            </div>
+
+            <div>
               <Label htmlFor="maxCapacity">Max Capacity (MCM)</Label>
               <Input
                 id="maxCapacity"
@@ -188,6 +225,34 @@ export default function EditDamModal({ dam, onClose }: EditDamModalProps) {
                 onChange={(e) => setMaxCapacity(Number(e.target.value))}
                 className="mt-1"
               />
+            </div>
+          </div>
+
+          {/* Gates (super admin can add; admins only edit value fields above) */}
+          <div className="border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-foreground">Gates</p>
+                <p className="text-xs text-muted-foreground">Gate numbers (only super admin can add/remove)</p>
+              </div>
+              {isSuperAdmin && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setGates((prev) => [...prev, { gateNumber: (prev.at(-1)?.gateNumber || 0) + 1 }])}
+                >
+                  Add Gate
+                </Button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {gates.map((g, idx) => (
+                <div key={`${g.gateNumber}-${idx}`} className="px-3 py-1 rounded-full border text-sm">
+                  Gate #{g.gateNumber}
+                </div>
+              ))}
+              {gates.length === 0 && <p className="text-sm text-muted-foreground">No gates defined</p>}
             </div>
           </div>
 

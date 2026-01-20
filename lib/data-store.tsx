@@ -23,6 +23,9 @@ export interface Dam {
   currentLevelFt?: number
   dischargeRateMcmPerHour?: number
   gateOpenings?: number
+  inflowMcmPerHour?: number
+  outflowMcmPerHour?: number
+  gates?: { gateNumber: number }[]
   // Tank data
   fslFt?: number // Full Supply Level
   hflFt?: number // High Flood Level
@@ -38,6 +41,7 @@ export interface Admin {
   district: string
   createdAt: string
   status: "active" | "inactive"
+  role?: "super-admin" | "admin"
 }
 
 export interface District {
@@ -66,7 +70,7 @@ interface DataStoreContextType {
   deleteDistrict: (id: string) => void
   
   // Auth
-  currentUser: Admin | { email: string; role: "super-admin" } | null
+  currentUser: Admin | null
   login: (email: string, password: string, role: "admin" | "super-admin") => boolean
   logout: () => void
   isAuthenticated: boolean
@@ -101,6 +105,7 @@ const getDefaultData = () => {
       district: "",
       createdAt: new Date().toISOString(),
       status: "active",
+      role: "super-admin",
     },
   ]
 
@@ -211,7 +216,7 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
   const [dams, setDams] = useState<Dam[]>([])
   const [admins, setAdmins] = useState<Admin[]>([])
   const [districts, setDistricts] = useState<District[]>([])
-  const [currentUser, setCurrentUser] = useState<Admin | { email: string; role: "super-admin" } | null>(null)
+  const [currentUser, setCurrentUser] = useState<Admin | null>(null)
 
   // Load data from localStorage on mount
   useEffect(() => {
@@ -348,23 +353,20 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
   }
 
   const login = (email: string, password: string, role: "admin" | "super-admin"): boolean => {
-    if (role === "super-admin") {
-      if (email === "admin@gmail.com" && password === "Admin") {
-        const user = { email, role: "super-admin" as const }
-        setCurrentUser(user)
-        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user))
-        return true
-      }
-      return false
-    } else {
-      const admin = getAdminByEmail(email)
-      if (admin && admin.password === password && admin.status === "active") {
-        setCurrentUser(admin)
-        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(admin))
-        return true
-      }
-      return false
-    }
+    const user = getAdminByEmail(email)
+    if (!user) return false
+    if (user.status !== "active") return false
+    if (user.password !== password) return false
+
+    // Enforce role on login screen
+    if (role === "super-admin" && user.role !== "super-admin") return false
+    if (role === "admin" && user.role === "super-admin") return false
+
+    // Ensure default role for district admins
+    const normalizedUser: Admin = { ...user, role: user.role || "admin" }
+    setCurrentUser(normalizedUser)
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(normalizedUser))
+    return true
   }
 
   const logout = () => {
@@ -373,7 +375,7 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
   }
 
   const isAuthenticated = currentUser !== null
-  const isSuperAdmin = currentUser !== null && "role" in currentUser && currentUser.role === "super-admin"
+  const isSuperAdmin = currentUser?.role === "super-admin"
 
   return (
     <DataStoreContext.Provider

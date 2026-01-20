@@ -95,6 +95,18 @@ export default function DamDetailsModal({ dam, onClose }: DamDetailsModalProps) 
                       : "Not specified"}
                   </p>
                 </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Inflow</p>
+                  <p className="text-lg font-semibold text-foreground">
+                    {dam.inflowMcmPerHour != null ? `${dam.inflowMcmPerHour} MCM/hr` : "Not specified"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Outflow</p>
+                  <p className="text-lg font-semibold text-foreground">
+                    {dam.outflowMcmPerHour != null ? `${dam.outflowMcmPerHour} MCM/hr` : "Not specified"}
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -146,6 +158,26 @@ export default function DamDetailsModal({ dam, onClose }: DamDetailsModalProps) 
                   ? "This dam is in the alert zone and will be highlighted on the home page."
                   : "This dam is currently outside the alert zone."}
               </p>
+            </CardContent>
+          </Card>
+
+          {/* Gates */}
+          <Card className="bg-card border">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Gates</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {dam.gates && dam.gates.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {dam.gates.map((g, idx) => (
+                    <div key={`${g.gateNumber}-${idx}`} className="px-3 py-1 rounded-full border text-sm">
+                      Gate #{g.gateNumber}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No gates defined</p>
+              )}
             </CardContent>
           </Card>
 
