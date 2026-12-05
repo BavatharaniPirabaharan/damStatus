@@ -41,6 +41,16 @@ export function formatDate(value: string | Date, lang: Language) {
   )
 }
 
+export function formatShortDateTime(value: string | Date, lang: Language) {
+  return new Intl.DateTimeFormat(intlLocale[lang], {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  }).format(new Date(value))
+}
+
 export function formatRelative(value: string | Date, lang: Language, now = Date.now()) {
   const seconds = Math.round((new Date(value).getTime() - now) / 1000)
   const rtf = new Intl.RelativeTimeFormat(intlLocale[lang], { numeric: "auto" })

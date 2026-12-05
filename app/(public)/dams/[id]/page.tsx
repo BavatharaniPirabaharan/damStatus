@@ -8,7 +8,7 @@ import { LevelGauge } from "@/components/public/level-gauge"
 import { StatusBadge, StatusIcon, STATUS_STYLES } from "@/components/status-badge"
 import { getDamDetail, isUuid } from "@/lib/data/public"
 import { UNITS } from "@/lib/config"
-import { districtName, fmt, formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/i18n"
+import { districtName, fmt, formatDate, formatDateTime, formatNumber, formatRelative, formatShortDateTime } from "@/lib/i18n"
 import { getI18n } from "@/lib/i18n/server"
 import { cn } from "@/lib/utils"
 
@@ -47,9 +47,12 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
     { label: dict.capacityAtFsl, value: dam.capacity_at_fsl_mcm, unit: UNITS.storage },
   ].filter((f) => f.value != null)
 
-  const chartData = history
-    .filter((r) => r.water_level_ft != null)
-    .map((r) => ({ label: formatDate(r.recorded_at, lang), level: Number(r.water_level_ft) }))
+  const levelReadings = history.filter((r) => r.water_level_ft != null)
+  const oneLabelPerDay = new Set(levelReadings.map((r) => formatDate(r.recorded_at, lang))).size === levelReadings.length
+  const chartData = levelReadings.map((r) => ({
+    label: oneLabelPerDay ? formatDate(r.recorded_at, lang) : formatShortDateTime(r.recorded_at, lang),
+    level: Number(r.water_level_ft),
+  }))
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
