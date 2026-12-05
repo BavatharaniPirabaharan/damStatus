@@ -1,15 +1,26 @@
 import { STATUS_SEVERITY } from "@/lib/config"
-import type { Dam, DamStatus, Reading, RuleMetric, StatusRule } from "@/lib/types"
+import type { Dam, DamStatus, RuleMetric, StatusRule } from "@/lib/types"
 
-export type ReadingValues = Pick<
-  Reading,
-  "water_level_ft" | "capacity_pct" | "storage_mcm" | "inflow" | "outflow" | "gates_open"
->
+export type ReadingValues = Record<RuleMetric, number | null>
 
 export interface StatusResult {
   status: DamStatus
   source: "manual" | "rule" | "none"
   matched: StatusRule[]
+}
+
+const NO_VALUES: ReadingValues = {
+  water_level_ft: null,
+  capacity_pct: null,
+  storage_mcm: null,
+  inflow: null,
+  outflow: null,
+  gates_open: null,
+}
+
+export function currentValues(reading: ReadingValues | null, gatesOpenNow: number | null): ReadingValues | null {
+  if (gatesOpenNow === null) return reading
+  return { ...NO_VALUES, ...reading, gates_open: gatesOpenNow }
 }
 
 function metricValue(reading: ReadingValues, metric: RuleMetric): number | null {

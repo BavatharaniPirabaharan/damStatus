@@ -5,7 +5,7 @@ import { ConfirmSubmit, SubmitButton } from "@/components/form-bits"
 import { StatusBadge, STATUS_STYLES } from "@/components/status-badge"
 import { METRICS, metricMeta, OPERATORS, operatorLabel, STATUS_ORDER } from "@/lib/config"
 import { formatDateTime, formatNumber } from "@/lib/i18n"
-import { evaluateRules, suggestedRules } from "@/lib/status"
+import { currentValues, evaluateRules, suggestedRules } from "@/lib/status"
 import { buttonClass, cardClass, hintClass, inputClass, labelClass } from "@/lib/ui"
 import type { Dam, Reading, StatusEvent, StatusRule } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -38,8 +38,7 @@ export function StatusTab({
   events: StatusEvent[]
   manualSetBy: string | null
 }) {
-  const values = latest ? { ...latest, gates_open: gatesOpen ?? latest.gates_open } : null
-  const ruleResult = evaluateRules(rules, values)
+  const ruleResult = evaluateRules(rules, currentValues(latest, gatesOpen))
   const suggestions = suggestedRules(dam)
 
   return (
@@ -59,9 +58,11 @@ export function StatusTab({
           ) : rules.length === 0 ? (
             "No rules yet, so the status stays Normal unless you set it by hand. Add rules below."
           ) : ruleResult.matched.length > 0 ? (
-            <>Automatic. Matching {ruleResult.matched.length === 1 ? "rule" : "rules"} for the latest reading:</>
-          ) : (
+            <>Automatic. {ruleResult.matched.length === 1 ? "This rule matches" : "These rules match"} right now:</>
+          ) : latest ? (
             "Automatic. The latest reading does not match any rule, so the tank is Normal."
+          ) : (
+            "Automatic. No readings yet and no rule matches, so the tank is Normal."
           )}
         </p>
         {!dam.manual_status && ruleResult.matched.length > 0 && (

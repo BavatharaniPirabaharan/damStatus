@@ -186,6 +186,8 @@ export async function updateGates(_prev: ActionState, formData: FormData): Promi
     for (const gate of gates ?? []) {
       const isOpen = formData.get(`open_${gate.id}`) === "on"
       const opening = isOpen ? number(formData, `opening_${gate.id}`, `${gate.label} opening`, { min: 0 }) : null
+      const before = gate.opening_ft === null ? null : Number(gate.opening_ft)
+      if (gate.is_open === isOpen && before === opening) continue
       const { error: uErr } = await db
         .from("gates")
         .update({ is_open: isOpen, opening_ft: opening, updated_at: now })

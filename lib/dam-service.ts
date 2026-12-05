@@ -1,6 +1,6 @@
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { computeStatus } from "@/lib/status"
+import { computeStatus, currentValues } from "@/lib/status"
 import { emailLayout, sendMail } from "@/lib/email"
 import { env } from "@/lib/env"
 import { UNITS } from "@/lib/config"
@@ -20,18 +20,20 @@ export async function loadStatusInputs(damId: string) {
   if (latest.error) throw latest.error
   if (gates.error) throw gates.error
   const reading = latest.data as Reading | null
-  const openNow = (gates.data ?? []).filter((g) => g.is_open).length
+  const gateRows = gates.data ?? []
+  const openNow = gateRows.length ? gateRows.filter((g) => g.is_open).length : null
   return {
     dam: dam.data as Dam & { districts: { name: string } | null },
     rules: (rules.data ?? []) as StatusRule[],
-    latest: reading && (gates.data ?? []).length > 0 ? { ...reading, gates_open: openNow } : reading,
+    latest: reading,
+    values: currentValues(reading, openNow),
   }
 }
 
 export async function recomputeDamStatus(damId: string, changedBy: string | null) {
   const db = createAdminClient()
-  const { dam, rules, latest } = await loadStatusInputs(damId)
-  const result = computeStatus(dam, rules, latest)
+  const { dam, rules, latest, values } = await loadStatusInputs(damId)
+  const result = computeStatus(dam, rules, values)
   if (result.status === dam.status) return { changed: false, status: result.status }
 
   const now = new Date().toISOString()
