@@ -10,7 +10,7 @@ import { StatusTab } from "@/components/admin/dam-tabs/status-tab"
 import { StatusBadge } from "@/components/status-badge"
 import { canManageDistrict, isSuperAdmin, requireProfile } from "@/lib/auth"
 import { getDamForAdmin, getManagedDistricts } from "@/lib/data/admin"
-import { isUuid } from "@/lib/data/public"
+import { getDamName, isUuid } from "@/lib/data/public"
 import { buttonClass } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
@@ -22,7 +22,10 @@ const TABS = [
 ] as const
 type TabKey = (typeof TABS)[number]["key"]
 
-export const metadata: Metadata = { title: "Tank" }
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  return { title: (await getDamName(id)) ?? "Tank" }
+}
 
 export default async function AdminDamPage({
   params,

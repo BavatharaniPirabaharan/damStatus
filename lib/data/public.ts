@@ -48,6 +48,12 @@ export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value)
 }
 
+export async function getDamName(id: string): Promise<string | null> {
+  if (!isUuid(id)) return null
+  const { data } = await db().from("dams").select("name").eq("id", id).maybeSingle()
+  return data?.name ?? null
+}
+
 export async function findSubscriberByToken(token: string | undefined) {
   if (!isUuid(token)) return null
   const { data } = await db().from("subscribers").select("email, confirmed_at").eq("token", token).maybeSingle()
