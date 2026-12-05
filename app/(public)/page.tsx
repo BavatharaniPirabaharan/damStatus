@@ -1,10 +1,8 @@
 import Link from "next/link"
 import { DamCard } from "@/components/public/dam-card"
 import { SubscribeForm } from "@/components/public/subscribe-form"
-import { SetupNotice } from "@/components/setup-notice"
 import { StatusIcon, STATUS_STYLES } from "@/components/status-badge"
 import { getDamsWithLatest, getDistricts } from "@/lib/data/public"
-import { env } from "@/lib/env"
 import { STATUS_ORDER } from "@/lib/config"
 import { districtName, fmt, formatDateTime } from "@/lib/i18n"
 import { getI18n } from "@/lib/i18n/server"
@@ -14,8 +12,6 @@ import { cn } from "@/lib/utils"
 export const dynamic = "force-dynamic"
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ district?: string }> }) {
-  if (!env.isConfigured()) return <SetupNotice />
-
   const { lang, dict } = await getI18n()
   const { district: districtFilter } = await searchParams
   const [districts, allDams] = await Promise.all([getDistricts(), getDamsWithLatest()])

@@ -2,8 +2,10 @@ import type React from "react"
 import Link from "next/link"
 import { Droplets } from "lucide-react"
 import { LanguageSwitcher } from "@/components/public/language-switcher"
+import { SetupNotice } from "@/components/setup-notice"
 import { StatusBadge } from "@/components/status-badge"
 import { STATUS_ORDER } from "@/lib/config"
+import { env } from "@/lib/env"
 import { getI18n } from "@/lib/i18n/server"
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -34,7 +36,7 @@ export default async function PublicLayout({ children }: { children: React.React
       </header>
 
       <main id="main" className="flex-1">
-        {children}
+        {env.isConfigured() ? children : <SetupNotice />}
       </main>
 
       <footer className="mt-12 border-t bg-card">

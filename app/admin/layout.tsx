@@ -3,13 +3,16 @@ import Link from "next/link"
 import { Droplets, LogOut } from "lucide-react"
 import { signOut } from "@/app/actions/auth"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { SetupNotice } from "@/components/setup-notice"
 import { requireProfile, isSuperAdmin } from "@/lib/auth"
+import { env } from "@/lib/env"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { buttonClass } from "@/lib/ui"
 
 export const dynamic = "force-dynamic"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!env.isConfigured()) return <SetupNotice />
   const profile = await requireProfile()
   const superAdmin = isSuperAdmin(profile)
   let districtName: string | null = null

@@ -1,6 +1,8 @@
 import type React from "react"
 import Link from "next/link"
 import { Droplets } from "lucide-react"
+import { SetupNotice } from "@/components/setup-notice"
+import { env } from "@/lib/env"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,9 +15,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
       </header>
-      <main className="flex flex-1 items-start justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border bg-card p-7 shadow-sm">{children}</div>
-      </main>
+      {env.isConfigured() ? (
+        <main className="flex flex-1 items-start justify-center px-4 py-12">
+          <div className="w-full max-w-md rounded-2xl border bg-card p-7 shadow-sm">{children}</div>
+        </main>
+      ) : (
+        <main className="flex-1">
+          <SetupNotice />
+        </main>
+      )}
     </div>
   )
 }
