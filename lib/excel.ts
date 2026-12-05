@@ -1,8 +1,9 @@
 import "server-only"
 import ExcelJS from "exceljs"
 import { UNITS } from "@/lib/config"
+import { getDictionary } from "@/lib/i18n"
 import { colomboPartsToIso, isoToColomboLocal } from "@/lib/time"
-import type { Gate } from "@/lib/types"
+import type { DamStatus, Gate } from "@/lib/types"
 
 export const MAX_IMPORT_ROWS = 5000
 const DEFAULT_HOUR = 8
@@ -346,6 +347,12 @@ function localStamp(iso: string | null) {
   return iso ? isoToColomboLocal(iso).replace("T", " ") : ""
 }
 
+const STATUS_NAMES = getDictionary("en").status
+
+function statusName(status: string | null) {
+  return status ? (STATUS_NAMES[status as DamStatus] ?? status) : ""
+}
+
 export async function buildExport(opts: {
   title: string
   summary: ExportSummary[]
@@ -394,7 +401,7 @@ export async function buildExport(opts: {
       s.caution,
       s.critical,
       s.status_changes,
-      s.current_status,
+      statusName(s.current_status),
     ]),
   )
   summaryHeader.forEach((_, i) => (summary.getColumn(i + 1).width = i < 2 ? 24 : 16))
@@ -428,7 +435,7 @@ export async function buildExport(opts: {
       outflow: r.outflow,
       gates_open: r.gates_open,
       gate_labels: r.open_gate_labels.join(", "),
-      status: r.status ?? "",
+      status: statusName(r.status),
       source: r.source === "excel" ? "Excel" : "Form",
       note: r.note ?? "",
     }),
@@ -454,8 +461,8 @@ export async function buildExport(opts: {
     events.addRow({
       dam: e.dam_name,
       when: localStamp(e.created_at),
-      from: e.from_status ?? "",
-      to: e.to_status,
+      from: statusName(e.from_status),
+      to: statusName(e.to_status),
       reason: reasons[e.reason] ?? e.reason,
       by: e.changed_by ?? "",
     }),
