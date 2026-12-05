@@ -87,6 +87,9 @@
   html {
     font-size: 112.5%;
   }
+  html:has([data-area="staff"]) {
+    font-size: 100%;
+  }
   * {
     @apply border-border outline-ring/50;
   }

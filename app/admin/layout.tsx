@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div data-area="staff" className="flex min-h-screen flex-col">
       <header className="bg-primary-deep text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2.5">

@@ -6,7 +6,7 @@ import { env } from "@/lib/env"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-secondary">
+    <div data-area="staff" className="flex min-h-screen flex-col bg-secondary">
       <header className="bg-primary-deep text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
           <Droplets aria-hidden className="size-7" />
