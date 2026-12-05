@@ -3,6 +3,7 @@ import { DamCard } from "@/components/public/dam-card"
 import { SubscribeForm } from "@/components/public/subscribe-form"
 import { StatusIcon, STATUS_STYLES } from "@/components/status-badge"
 import { getDamsWithLatest, getDistricts } from "@/lib/data/public"
+import { emailConfigured } from "@/lib/email"
 import { STATUS_ORDER } from "@/lib/config"
 import { districtName, fmt, formatDateTime } from "@/lib/i18n"
 import { getI18n } from "@/lib/i18n/server"
@@ -117,21 +118,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         )}
       </section>
 
-      <SubscribeForm
-        districts={districts.map((d) => ({ id: d.id, name: districtName(dict, d.name) }))}
-        text={{
-          title: dict.subscribeTitle,
-          intro: dict.subscribeText,
-          email: dict.subscribeEmail,
-          districts: dict.subscribeDistricts,
-          allHint: dict.subscribeAllHint,
-          button: dict.subscribeButton,
-          sending: dict.subscribeSending,
-          sent: dict.subscribeSent,
-          invalid: dict.subscribeInvalid,
-          failed: dict.subscribeFailed,
-        }}
-      />
+      {emailConfigured() && (
+        <SubscribeForm
+          districts={districts.map((d) => ({ id: d.id, name: districtName(dict, d.name) }))}
+          text={{
+            title: dict.subscribeTitle,
+            intro: dict.subscribeText,
+            email: dict.subscribeEmail,
+            districts: dict.subscribeDistricts,
+            allHint: dict.subscribeAllHint,
+            button: dict.subscribeButton,
+            sending: dict.subscribeSending,
+            sent: dict.subscribeSent,
+            invalid: dict.subscribeInvalid,
+            failed: dict.subscribeFailed,
+          }}
+        />
+      )}
     </div>
   )
 }
