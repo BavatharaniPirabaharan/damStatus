@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "create-super-admin": "node --env-file=.env.local scripts/create-super-admin.mjs"
+    "create-super-admin": "node --experimental-websocket --env-file=.env.local scripts/create-super-admin.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
