@@ -1,7 +1,7 @@
 import { createDistrict, deleteDistrict, renameDistrict } from "@/app/actions/users"
 import { ActionForm } from "@/components/action-form"
 import { PageHeader } from "@/components/admin/page-header"
-import { SubmitButton } from "@/components/form-bits"
+import { ConfirmSubmit, SubmitButton } from "@/components/form-bits"
 import { requireSuperAdmin } from "@/lib/auth"
 import { getDistrictsWithCounts } from "@/lib/data/admin"
 import { cardClass, inputClass, labelClass } from "@/lib/ui"
@@ -42,9 +42,13 @@ export default async function DistrictsPage() {
             </ActionForm>
             <ActionForm action={deleteDistrict}>
               <input type="hidden" name="district_id" value={d.id} />
-              <SubmitButton variant="danger" size="sm" disabled={d.dam_count > 0} title={d.dam_count ? "Move or delete its tanks first" : undefined}>
+              <ConfirmSubmit
+                message={`Delete the ${d.name} district? This cannot be undone.`}
+                disabled={d.dam_count > 0}
+                title={d.dam_count ? "Move or delete its tanks first" : undefined}
+              >
                 Delete district
-              </SubmitButton>
+              </ConfirmSubmit>
             </ActionForm>
           </li>
         ))}

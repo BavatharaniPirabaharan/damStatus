@@ -11,6 +11,7 @@ export function SubmitButton({
   variant = "primary",
   size = "md",
   className,
+  disabled,
   ...rest
 }: {
   children: React.ReactNode
@@ -21,7 +22,7 @@ export function SubmitButton({
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" disabled={pending} className={buttonClass(variant, size, className)} {...rest}>
+    <button type="submit" {...rest} disabled={pending || disabled} className={buttonClass(variant, size, className)}>
       {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
       {pending && pendingText ? pendingText : children}
     </button>
@@ -53,17 +54,22 @@ export function ConfirmSubmit({
   message,
   variant = "danger",
   size = "sm",
+  disabled,
+  title,
 }: {
   children: React.ReactNode
   message: string
   variant?: "primary" | "secondary" | "danger" | "ghost"
   size?: "sm" | "md" | "lg"
+  disabled?: boolean
+  title?: string
 }) {
   const { pending } = useFormStatus()
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
+      title={title}
       className={buttonClass(variant, size)}
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault()
