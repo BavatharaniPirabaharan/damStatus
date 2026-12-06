@@ -73,8 +73,8 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
 
       <section className={cn("rounded-2xl border-2 p-5", s.soft, s.border)}>
         <div className="flex items-start gap-3">
-          <StatusIcon status={dam.status} className={cn("mt-1 size-7", s.ink)} />
-          <div className="space-y-2">
+          <StatusIcon status={dam.status} className={cn("mt-1 size-7 shrink-0", s.ink)} />
+          <div className="min-w-0 space-y-2 break-words">
             <p className="text-lg">{dict.statusHelp[dam.status]}</p>
             {dam.manual_status && dam.manual_status_note && (
               <p>
@@ -96,7 +96,7 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {facts.map((f) => (
                 <div key={f.label} className="rounded-xl border bg-card p-4 shadow-sm">
-                  <dt className="text-muted-foreground">{f.label}</dt>
+                  <dt className="break-words text-muted-foreground">{f.label}</dt>
                   <dd className="text-2xl font-bold">
                     {formatNumber(f.value, lang)} <span className="text-lg font-semibold">{f.unit}</span>
                   </dd>
@@ -106,7 +106,7 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
           )}
 
           <section className="rounded-xl border bg-card p-5 shadow-sm">
-            <div className="mb-4 flex items-baseline justify-between gap-3">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 className="text-xl font-bold">{dict.gates}</h2>
               {gates.length > 0 && (
                 <span className="font-semibold text-muted-foreground">
@@ -128,7 +128,7 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
                 {tankData.map((f) => (
                   <div key={f.label} className="flex justify-between gap-3 border-b py-1.5">
                     <dt className="text-muted-foreground">{f.label}</dt>
-                    <dd className="font-semibold">
+                    <dd className="whitespace-nowrap font-semibold">
                       {formatNumber(f.value, lang)} {f.unit}
                     </dd>
                   </div>

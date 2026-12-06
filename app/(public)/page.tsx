@@ -48,9 +48,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           aria-live="polite"
           className={cn("rounded-2xl border-2 p-5 sm:p-6", STATUS_STYLES[overall].soft, STATUS_STYLES[overall].border)}
         >
-          <div className="flex items-start gap-4">
-            <StatusIcon status={overall} className={cn("mt-0.5 size-9", STATUS_STYLES[overall].ink)} />
-            <div className="space-y-1">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+            <StatusIcon status={overall} className={cn("mt-0.5 size-9 shrink-0", STATUS_STYLES[overall].ink)} />
+            <div className="min-w-0 space-y-1 break-words">
               <p className={cn("text-2xl font-bold", STATUS_STYLES[overall].ink)}>{bannerText}</p>
               {overall !== "normal" && <p className="text-lg">{dict.statusHelp[overall]}</p>}
               {lastUpdated && (
@@ -68,12 +68,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h2 id="summary-title" className="sr-only">
             {dict.summaryTitle}
           </h2>
-          <ul className="grid grid-cols-3 gap-3 sm:gap-4">
+          <ul className="grid grid-cols-3 divide-x rounded-xl border bg-card shadow-sm sm:gap-4 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:shadow-none">
             {STATUS_ORDER.map((status) => (
-              <li key={status} className={cn("rounded-xl border bg-card p-4 text-center shadow-sm sm:p-5")}>
+              <li key={status} className="px-0.5 py-4 text-center sm:rounded-xl sm:border sm:bg-card sm:p-5 sm:shadow-sm">
                 <StatusIcon status={status} className={cn("mx-auto mb-1 size-7", STATUS_STYLES[status].ink)} />
                 <p className="text-4xl font-bold">{counts[status]}</p>
-                <p className={cn("font-semibold", STATUS_STYLES[status].ink)}>{dict.status[status]}</p>
+                <p className={cn("break-words text-sm font-semibold sm:text-base", STATUS_STYLES[status].ink)}>
+                  {dict.status[status]}
+                </p>
               </li>
             ))}
           </ul>
@@ -106,7 +108,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </h2>
                 <span className="text-muted-foreground">{fmt(dict.tankCount, { count: dams.length })}</span>
               </div>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {dams.map((dam) => (
                   <li key={dam.id}>
                     <DamCard dam={dam} dict={dict} lang={lang} />

@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { changePassword } from "@/app/actions/auth"
 import { ActionForm } from "@/components/action-form"
 import { PageHeader } from "@/components/admin/page-header"
@@ -29,7 +30,17 @@ export default async function AccountPage() {
               <dd className="text-lg font-semibold">{profile.role === "super_admin" ? "Super admin" : "District admin"}</dd>
             </div>
           </dl>
-          <p className={hintClass}>To change your name or email, ask the super admin.</p>
+          {profile.role === "super_admin" ? (
+            <p className={hintClass}>
+              Change your name or email on the{" "}
+              <Link href="/admin/users" className="font-semibold text-primary hover:underline">
+                Admins
+              </Link>{" "}
+              page.
+            </p>
+          ) : (
+            <p className={hintClass}>To change your name or email, ask the super admin.</p>
+          )}
         </section>
 
         <section className={cardClass}>

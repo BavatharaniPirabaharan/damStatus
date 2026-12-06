@@ -67,11 +67,11 @@ export function DamCard({ dam, dict, lang }: { dam: DamWithLatest; dict: Diction
         <p className="text-muted-foreground">{dict.noReadings}</p>
       )}
 
-      <div className="mt-auto flex items-center justify-between border-t pt-3 text-base">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-3 text-base">
         <span className="text-muted-foreground">
           {latest ? fmt(dict.updated, { time: formatRelative(latest.recorded_at, lang) }) : ""}
         </span>
-        <span className="flex items-center gap-1 font-semibold text-primary">
+        <span className="ml-auto flex items-center gap-1 whitespace-nowrap font-semibold text-primary">
           {dict.viewDetails}
           <ChevronRight aria-hidden className="size-5 transition-transform group-hover:translate-x-0.5" />
         </span>

@@ -15,7 +15,7 @@ export function GateList({
 }) {
   if (gates.length === 0) return <p className="text-muted-foreground">{labels.none}</p>
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {gates.map((gate) => (
         <li
           key={gate.id}
@@ -29,7 +29,7 @@ export function GateList({
           ) : (
             <DoorClosed aria-hidden className="size-7 shrink-0 text-muted-foreground" />
           )}
-          <span>
+          <span className="min-w-0 break-words">
             <span className="block font-bold">{gate.label}</span>
             <span className={cn("block", gate.is_open ? "font-semibold text-primary" : "text-muted-foreground")}>
               {gate.is_open

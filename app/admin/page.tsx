@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils"
 
 const STALE_HOURS = 24
 
+export const metadata = { title: "Dashboard" }
+
 export default async function AdminDashboard() {
   const profile = await requireProfile()
   const dams = await getManagedDams(profile)

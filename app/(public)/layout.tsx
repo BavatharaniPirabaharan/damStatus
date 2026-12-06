@@ -1,4 +1,5 @@
 import type React from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { Droplets } from "lucide-react"
 import { LanguageSwitcher } from "@/components/public/language-switcher"
@@ -7,6 +8,11 @@ import { StatusBadge } from "@/components/status-badge"
 import { STATUS_ORDER } from "@/lib/config"
 import { env } from "@/lib/env"
 import { getI18n } from "@/lib/i18n/server"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n()
+  return { title: { absolute: dict.siteTitle, template: `%s · ${dict.siteTitle}` } }
+}
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const { lang, dict } = await getI18n()
@@ -28,7 +34,7 @@ export default async function PublicLayout({ children }: { children: React.React
             </span>
             <span>
               <span className="block text-2xl font-bold leading-tight">{dict.siteTitle}</span>
-              <span className="block text-base text-white/80">{dict.siteSubtitle}</span>
+              <span className="hidden text-base text-white/80 sm:block">{dict.siteSubtitle}</span>
             </span>
           </Link>
           <LanguageSwitcher current={lang} label={dict.language} />
