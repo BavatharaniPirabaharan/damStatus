@@ -16,6 +16,8 @@ export const en = {
   bannerCaution: "{count} tank(s) need attention.",
   bannerCritical: "{count} tank(s) at critical level.",
   noDamsYet: "No tanks have been added yet.",
+  setupTitle: "This website is being set up",
+  setupText: "Please check back soon.",
   lastUpdated: "Last updated",
   updated: "Updated {time}",
   noReadings: "No readings yet",

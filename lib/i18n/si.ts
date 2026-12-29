@@ -18,6 +18,8 @@ export const si: Dictionary = {
   bannerCaution: "වැව් {count}ක් කෙරෙහි අවධානය යොමු කළ යුතුය.",
   bannerCritical: "වැව් {count}ක් අවදානම් මට්ටමේ ඇත.",
   noDamsYet: "තවම වැව් එකතු කර නැත.",
+  setupTitle: "මෙම වෙබ් අඩවිය සකස් කරමින් පවතී",
+  setupText: "ටික වේලාවකින් නැවත බලන්න.",
   lastUpdated: "අවසන් වරට යාවත්කාලීන කළේ",
   updated: "යාවත්කාලීන කළේ {time}",
   noReadings: "තවම මිනුම් නැත",
