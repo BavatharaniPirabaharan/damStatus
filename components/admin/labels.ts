@@ -1,9 +1,10 @@
-import type { DamStatus } from "@/lib/types"
+import type { ShownStatus } from "@/lib/types"
 
-export const STATUS_LABEL: Record<DamStatus, string> = {
+export const STATUS_LABEL: Record<ShownStatus, string> = {
   normal: "Normal",
   caution: "Caution",
   critical: "Critical",
+  unknown: "No data yet",
 }
 
 export const REASON_LABEL: Record<string, string> = {

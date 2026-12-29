@@ -8,6 +8,7 @@ import { StatusIcon, STATUS_STYLES } from "@/components/status-badge"
 import { requireProfile } from "@/lib/auth"
 import { getManagedDams } from "@/lib/data/admin"
 import { STATUS_ORDER } from "@/lib/config"
+import { shownStatus } from "@/lib/status"
 import { buttonClass, cardClass } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
@@ -44,7 +45,7 @@ export default async function AdminDashboard() {
         {STATUS_ORDER.map((status) => (
           <li key={status} className={cn(cardClass, "text-center")}>
             <StatusIcon status={status} className={cn("mx-auto size-6", STATUS_STYLES[status].ink)} />
-            <p className="text-3xl font-bold">{dams.filter((d) => d.status === status).length}</p>
+            <p className="text-3xl font-bold">{dams.filter((d) => shownStatus(d, d.latest) === status).length}</p>
             <p className={cn("font-semibold", STATUS_STYLES[status].ink)}>{STATUS_LABEL[status]}</p>
           </li>
         ))}

@@ -3,12 +3,14 @@ import { ChevronRight } from "lucide-react"
 import { StatusBadge, STATUS_STYLES } from "@/components/status-badge"
 import { UNITS } from "@/lib/config"
 import { fmt, formatNumber, formatRelative } from "@/lib/i18n"
+import { shownStatus } from "@/lib/status"
 import type { Dictionary } from "@/lib/i18n/en"
 import type { DamWithLatest, Language } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export function DamCard({ dam, dict, lang }: { dam: DamWithLatest; dict: Dictionary; lang: Language }) {
-  const s = STATUS_STYLES[dam.status]
+  const status = shownStatus(dam, dam.latest)
+  const s = STATUS_STYLES[status]
   const latest = dam.latest
   const pct = latest?.capacity_pct
   const openGates = dam.gates.filter((g) => g.is_open).length
@@ -21,9 +23,9 @@ export function DamCard({ dam, dict, lang }: { dam: DamWithLatest; dict: Diction
         s.border,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <h3 className="text-xl font-bold leading-snug">{dam.name}</h3>
-        <StatusBadge status={dam.status} label={dict.status[dam.status]} size="sm" />
+        <StatusBadge status={status} label={dict.status[status]} size="sm" />
       </div>
 
       {latest ? (

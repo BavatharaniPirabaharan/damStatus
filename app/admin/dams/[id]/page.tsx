@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { canManageDistrict, isSuperAdmin, requireProfile } from "@/lib/auth"
 import { getDamForAdmin, getManagedDistricts } from "@/lib/data/admin"
 import { getDamName, isUuid } from "@/lib/data/public"
+import { shownStatus } from "@/lib/status"
 import { buttonClass } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 
@@ -44,6 +45,7 @@ export default async function AdminDamPage({
   const superAdmin = isSuperAdmin(profile)
   const { dam, gates } = data
   const latest = data.readings[0] && page === 1 ? data.readings[0] : null
+  const status = shownStatus(dam, data.readings[0])
 
   return (
     <>
@@ -56,7 +58,7 @@ export default async function AdminDamPage({
           <p className="text-muted-foreground">{dam.district_name} district</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={dam.status} label={STATUS_LABEL[dam.status]} />
+          <StatusBadge status={status} label={STATUS_LABEL[status]} />
           <Link href={`/dams/${dam.id}`} target="_blank" className={buttonClass("secondary", "sm")}>
             Public page <ExternalLink aria-hidden className="size-4" />
           </Link>
@@ -84,6 +86,7 @@ export default async function AdminDamPage({
           dam={dam}
           rules={data.rules}
           latest={latest}
+          status={status}
           gatesOpen={gates.length ? gates.filter((g) => g.is_open).length : null}
           events={data.events}
           manualSetBy={data.manualSetBy}

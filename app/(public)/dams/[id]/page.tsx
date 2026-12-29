@@ -9,6 +9,7 @@ import { StatusBadge, StatusIcon, STATUS_STYLES } from "@/components/status-badg
 import { getDamDetail, isUuid } from "@/lib/data/public"
 import { UNITS } from "@/lib/config"
 import { districtName, fmt, formatDate, formatDateTime, formatNumber, formatRelative, formatShortDateTime } from "@/lib/i18n"
+import { shownStatus } from "@/lib/status"
 import { getI18n } from "@/lib/i18n/server"
 import { cn } from "@/lib/utils"
 
@@ -29,7 +30,8 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
 
   const { lang, dict } = await getI18n()
   const { dam, gates, latest, history, events } = detail
-  const s = STATUS_STYLES[dam.status]
+  const status = shownStatus(dam, latest)
+  const s = STATUS_STYLES[status]
   const openGates = gates.filter((g) => g.is_open).length
 
   const facts = [
@@ -68,24 +70,26 @@ export default async function DamPage({ params }: { params: Promise<{ id: string
           </p>
           <h1 className="text-4xl font-bold text-primary-deep">{dam.name}</h1>
         </div>
-        <StatusBadge status={dam.status} label={dict.status[dam.status]} size="lg" className="self-start sm:self-auto" />
+        <StatusBadge status={status} label={dict.status[status]} size="lg" className="self-start sm:self-auto" />
       </div>
 
       <section className={cn("rounded-2xl border-2 p-5", s.soft, s.border)}>
         <div className="flex items-start gap-3">
-          <StatusIcon status={dam.status} className={cn("mt-1 size-7 shrink-0", s.ink)} />
+          <StatusIcon status={status} className={cn("mt-1 size-7 shrink-0", s.ink)} />
           <div className="min-w-0 space-y-2 break-words">
-            <p className="text-lg">{dict.statusHelp[dam.status]}</p>
+            <p className="text-lg">{dict.statusHelp[status]}</p>
             {dam.manual_status && dam.manual_status_note && (
               <p>
                 <span className="font-semibold">{dict.engineerNote}:</span> {dam.manual_status_note}
               </p>
             )}
-            <p className="text-muted-foreground">
-              {latest
-                ? `${dict.lastUpdated}: ${formatDateTime(latest.recorded_at, lang)} (${formatRelative(latest.recorded_at, lang)})`
-                : dict.noReadings}
-            </p>
+            {status !== "unknown" && (
+              <p className="text-muted-foreground">
+                {latest
+                  ? `${dict.lastUpdated}: ${formatDateTime(latest.recorded_at, lang)} (${formatRelative(latest.recorded_at, lang)})`
+                  : dict.noReadings}
+              </p>
+            )}
           </div>
         </div>
       </section>

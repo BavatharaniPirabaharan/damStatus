@@ -1,5 +1,5 @@
 import { STATUS_SEVERITY } from "@/lib/config"
-import type { Dam, DamStatus, RuleMetric, StatusRule } from "@/lib/types"
+import type { Dam, DamStatus, Reading, RuleMetric, ShownStatus, StatusRule } from "@/lib/types"
 
 export type ReadingValues = Record<RuleMetric, number | null>
 
@@ -49,6 +49,10 @@ export function computeStatus(
 ): StatusResult {
   if (dam.manual_status) return { status: dam.manual_status, source: "manual", matched: [] }
   return evaluateRules(rules, reading)
+}
+
+export function shownStatus(dam: Pick<Dam, "status" | "manual_status">, latest: Reading | null | undefined): ShownStatus {
+  return latest || dam.manual_status || dam.status !== "normal" ? dam.status : "unknown"
 }
 
 export function capacityPercent(

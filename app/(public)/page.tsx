@@ -7,7 +7,8 @@ import { emailConfigured } from "@/lib/email"
 import { STATUS_ORDER } from "@/lib/config"
 import { districtName, fmt, formatDateTime } from "@/lib/i18n"
 import { getI18n } from "@/lib/i18n/server"
-import type { DamStatus } from "@/lib/types"
+import { shownStatus } from "@/lib/status"
+import type { DamStatus, ShownStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
@@ -18,10 +19,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const [districts, allDams] = await Promise.all([getDistricts(), getDamsWithLatest()])
 
   const counts = STATUS_ORDER.reduce(
-    (acc, status) => ({ ...acc, [status]: allDams.filter((d) => d.status === status).length }),
+    (acc, status) => ({ ...acc, [status]: allDams.filter((d) => shownStatus(d, d.latest) === status).length }),
     {} as Record<DamStatus, number>,
   )
-  const overall: DamStatus = counts.critical > 0 ? "critical" : counts.caution > 0 ? "caution" : "normal"
+  const known = counts.normal + counts.caution + counts.critical
+  const overall: ShownStatus = known === 0 ? "unknown" : counts.critical > 0 ? "critical" : counts.caution > 0 ? "caution" : "normal"
   const lastUpdated = allDams
     .map((d) => d.latest?.recorded_at)
     .filter((v): v is string => Boolean(v))
@@ -39,7 +41,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ? fmt(dict.bannerCritical, { count: counts.critical })
       : overall === "caution"
         ? fmt(dict.bannerCaution, { count: counts.caution })
-        : dict.bannerAllNormal
+        : overall === "unknown"
+          ? dict.bannerNoReadings
+          : known < allDams.length
+            ? dict.bannerSomeNormal
+            : dict.bannerAllNormal
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
@@ -52,7 +58,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <StatusIcon status={overall} className={cn("mt-0.5 size-9 shrink-0", STATUS_STYLES[overall].ink)} />
             <div className="min-w-0 space-y-1 break-words">
               <p className={cn("text-2xl font-bold", STATUS_STYLES[overall].ink)}>{bannerText}</p>
-              {overall !== "normal" && <p className="text-lg">{dict.statusHelp[overall]}</p>}
+              {(overall === "caution" || overall === "critical") && <p className="text-lg">{dict.statusHelp[overall]}</p>}
               {lastUpdated && (
                 <p className="text-muted-foreground">
                   {dict.lastUpdated}: {formatDateTime(lastUpdated, lang)}
@@ -63,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      {allDams.length > 0 && (
+      {known > 0 && (
         <section aria-labelledby="summary-title">
           <h2 id="summary-title" className="sr-only">
             {dict.summaryTitle}

@@ -5,14 +5,17 @@ export const en = {
   siteSubtitle: "Water levels of irrigation tanks, updated by district engineers",
   skipToContent: "Skip to main content",
   language: "Language",
-  status: { normal: "Normal", caution: "Caution", critical: "Critical" },
+  status: { normal: "Normal", caution: "Caution", critical: "Critical", unknown: "No data yet" },
   statusHelp: {
+    unknown: "There are no readings for this tank yet, so its status is not known.",
     normal: "Water level is within the safe range.",
     caution: "Water is high or rising. Stay alert and watch for updates.",
     critical:
       "Danger. Gates may be open or water is spilling heavily. Keep away from the spillway and low-lying areas downstream, and follow official instructions.",
   },
   bannerAllNormal: "All tanks are at normal levels.",
+  bannerSomeNormal: "Tanks with readings are at normal levels. The others have no readings yet.",
+  bannerNoReadings: "No readings yet, so the status of the tanks is not known.",
   bannerCaution: "{count} tank(s) need attention.",
   bannerCritical: "{count} tank(s) at critical level.",
   noDamsYet: "No tanks have been added yet.",

@@ -1,4 +1,5 @@
 export type DamStatus = "normal" | "caution" | "critical"
+export type ShownStatus = DamStatus | "unknown"
 export type UserRole = "admin" | "super_admin"
 export type Language = "en" | "ta" | "si"
 

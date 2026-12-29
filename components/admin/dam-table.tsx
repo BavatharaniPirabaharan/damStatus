@@ -3,6 +3,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { STATUS_LABEL } from "@/components/admin/labels"
 import { UNITS } from "@/lib/config"
 import { formatNumber, formatRelative } from "@/lib/i18n"
+import { shownStatus } from "@/lib/status"
 import { cardClass } from "@/lib/ui"
 import type { DamWithLatest } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -31,7 +32,7 @@ export function DamTable({ dams, showRules = false }: { dams: (DamWithLatest & {
                 <span className="block text-sm text-muted-foreground">{dam.district_name}</span>
               </td>
               <td className="px-4 py-3">
-                <StatusBadge status={dam.status} label={STATUS_LABEL[dam.status]} size="sm" />
+                <StatusBadge status={shownStatus(dam, dam.latest)} label={STATUS_LABEL[shownStatus(dam, dam.latest)]} size="sm" />
                 {dam.manual_status && <span className="mt-1 block text-sm text-muted-foreground">Set by hand</span>}
               </td>
               <td className="px-4 py-3">

@@ -7,7 +7,7 @@ import { METRICS, metricMeta, OPERATORS, operatorLabel, STATUS_ORDER } from "@/l
 import { formatDateTime, formatNumber } from "@/lib/i18n"
 import { currentValues, evaluateRules, suggestedRules } from "@/lib/status"
 import { buttonClass, cardClass, hintClass, inputClass, labelClass } from "@/lib/ui"
-import type { Dam, Reading, StatusEvent, StatusRule } from "@/lib/types"
+import type { Dam, Reading, ShownStatus, StatusEvent, StatusRule } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 function ruleSentence(rule: Pick<StatusRule, "status" | "metric" | "operator" | "value">) {
@@ -27,6 +27,7 @@ export function StatusTab({
   dam,
   rules,
   latest,
+  status,
   gatesOpen,
   events,
   manualSetBy,
@@ -34,6 +35,7 @@ export function StatusTab({
   dam: Dam
   rules: StatusRule[]
   latest: Reading | null
+  status: ShownStatus
   gatesOpen: number | null
   events: StatusEvent[]
   manualSetBy: string | null
@@ -43,10 +45,10 @@ export function StatusTab({
 
   return (
     <div className="space-y-6">
-      <section className={cn(cardClass, "border-2", STATUS_STYLES[dam.status].border)}>
+      <section className={cn(cardClass, "border-2", STATUS_STYLES[status].border)}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">Status now</h2>
-          <StatusBadge status={dam.status} label={STATUS_LABEL[dam.status]} size="lg" />
+          <StatusBadge status={status} label={STATUS_LABEL[status]} size="lg" />
         </div>
         <p className="mt-3 text-lg">
           {dam.manual_status ? (
@@ -62,7 +64,7 @@ export function StatusTab({
           ) : latest ? (
             "Automatic. The latest reading does not match any rule, so the tank is Normal."
           ) : (
-            "Automatic. No readings yet and no rule matches, so the tank is Normal."
+            "Automatic. No readings yet, so the public sees “No data yet”."
           )}
         </p>
         {!dam.manual_status && ruleResult.matched.length > 0 && (

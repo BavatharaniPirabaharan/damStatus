@@ -1,8 +1,8 @@
-import { AlertTriangle, CheckCircle2, OctagonAlert } from "lucide-react"
+import { AlertTriangle, CheckCircle2, CircleHelp, OctagonAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { DamStatus } from "@/lib/types"
+import type { ShownStatus } from "@/lib/types"
 
-export const STATUS_STYLES: Record<DamStatus, { soft: string; ink: string; solid: string; border: string; bar: string }> = {
+export const STATUS_STYLES: Record<ShownStatus, { soft: string; ink: string; solid: string; border: string; bar: string }> = {
   normal: {
     soft: "bg-normal-soft",
     ink: "text-normal-ink",
@@ -24,10 +24,19 @@ export const STATUS_STYLES: Record<DamStatus, { soft: string; ink: string; solid
     border: "border-critical",
     bar: "bg-critical",
   },
+  unknown: {
+    soft: "bg-muted",
+    ink: "text-muted-foreground",
+    solid: "bg-muted text-foreground",
+    border: "border-border",
+    bar: "bg-muted-foreground",
+  },
 }
 
-export function StatusIcon({ status, className }: { status: DamStatus; className?: string }) {
-  const Icon = status === "critical" ? OctagonAlert : status === "caution" ? AlertTriangle : CheckCircle2
+const ICONS = { normal: CheckCircle2, caution: AlertTriangle, critical: OctagonAlert, unknown: CircleHelp }
+
+export function StatusIcon({ status, className }: { status: ShownStatus; className?: string }) {
+  const Icon = ICONS[status]
   return <Icon aria-hidden className={cn("shrink-0", className)} />
 }
 
@@ -37,7 +46,7 @@ export function StatusBadge({
   size = "md",
   className,
 }: {
-  status: DamStatus
+  status: ShownStatus
   label: string
   size?: "sm" | "md" | "lg"
   className?: string
