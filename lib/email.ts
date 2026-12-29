@@ -1,5 +1,5 @@
 import "server-only"
-import nodemailer from "nodemailer"
+import nodemailer, { type Transporter } from "nodemailer"
 
 export interface MailMessage {
   to: string
@@ -12,7 +12,7 @@ export function emailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS)
 }
 
-let transporter: nodemailer.Transporter | null = null
+let transporter: Transporter | null = null
 
 function getTransporter() {
   if (!transporter) {

@@ -1,10 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
   images: {
     unoptimized: true,
   },
   serverExternalPackages: ["exceljs"],
   experimental: {
+    agentUpgrade: false,
     serverActions: {
       bodySizeLimit: "6mb",
     },
