@@ -1,0 +1,33 @@
+# Opens the site once a day. This keeps the free Supabase database from pausing,
+# and GitHub emails the owner if the site is not showing the tanks.
+name: Daily site check
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 6:47 in the morning, Sri Lanka time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/daily-check.yml"]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the site and look for the tanks
+        run: |
+          for attempt in 1 2 3; do
+            page=$(curl -fsS -m 30 https://damstatus.netlify.app/ || true)
+            tanks=$(grep -oE 'href="/dams/[0-9a-f-]{36}"' <<< "$page" | sort -u | wc -l)
+            if [ "$tanks" -gt 0 ]; then
+              echo "The site is up and shows $tanks tanks."
+              exit 0
+            fi
+            echo "Attempt $attempt: no tanks on the page."
+            sleep 20
+          done
+          echo "::error::The site is not showing the tanks. If the database is paused, open Supabase and click Resume project."
+          exit 1
