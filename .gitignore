@@ -21,8 +21,9 @@ yarn-error.log*
 !.env.example
 supabase/.temp/
 
-# vercel
+# hosting
 .vercel
+.netlify
 
 # typescript
 *.tsbuildinfo

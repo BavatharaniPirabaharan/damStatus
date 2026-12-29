@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={dict.htmlLang} className={`${atkinson.variable} ${tamil.variable} ${sinhala.variable}`}>
       <body className="min-h-screen font-sans">
         {children}
-        <Analytics />
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   )
