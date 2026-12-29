@@ -26,7 +26,7 @@ export default async function SubscribersPage() {
       {!emailConfigured() && (
         <p className="mb-6 rounded-xl border-2 border-caution bg-caution-soft p-4">
           Email sending is not set up yet, so no alerts or confirmation emails go out, and the subscribe box is hidden
-          from the public site. Add the SMTP settings to the server&apos;s environment.
+          from the public site. Add SMTP_USER and SMTP_PASS to the server&apos;s environment.
         </p>
       )}
       {subscribers.length === 0 ? (

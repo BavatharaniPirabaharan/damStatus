@@ -1,5 +1,6 @@
 import "server-only"
 import nodemailer, { type Transporter } from "nodemailer"
+import type SMTPPool from "nodemailer/lib/smtp-pool"
 
 export interface MailMessage {
   to: string
@@ -9,39 +10,55 @@ export interface MailMessage {
 }
 
 export function emailConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS)
+  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS)
 }
 
-let transporter: Transporter | null = null
-
-function getTransporter() {
-  if (!transporter) {
-    const port = Number(process.env.SMTP_PORT)
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    })
-  }
-  return transporter
+function connect(pool: boolean): Transporter {
+  const port = Number(process.env.SMTP_PORT || 465)
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
+    // Google shows app passwords with spaces in them.
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS?.replace(/\s/g, "") },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    ...(pool ? { pool: true, maxConnections: 5 } : {}),
+  } as SMTPPool.Options)
 }
 
-export async function sendMail(message: MailMessage): Promise<boolean> {
-  if (!emailConfigured()) {
-    console.warn(`[email] SMTP is not configured; skipped "${message.subject}" to ${message.to}`)
-    return false
-  }
+async function deliver(transporter: Transporter, message: MailMessage) {
   try {
-    await getTransporter().sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
-      ...message,
-    })
+    await transporter.sendMail({ from: process.env.SMTP_FROM || `Dam Status Alerts <${process.env.SMTP_USER}>`, ...message })
     return true
   } catch (error) {
     console.error(`[email] failed to send "${message.subject}" to ${message.to}`, error)
     return false
   }
+}
+
+export async function sendMail(message: MailMessage): Promise<boolean> {
+  if (!emailConfigured()) {
+    console.warn(`[email] not set up; skipped "${message.subject}"`)
+    return false
+  }
+  return deliver(connect(false), message)
+}
+
+let lastBatch: Promise<unknown> = Promise.resolve()
+
+// Batches wait for each other, so an upload that changes many tanks does not open too many connections to Gmail.
+export function sendMany(messages: MailMessage[]): Promise<number> {
+  if (messages.length === 0 || !emailConfigured()) return Promise.resolve(0)
+  const batch = lastBatch.then(async () => {
+    const transporter = connect(true)
+    const results = await Promise.all(messages.map((message) => deliver(transporter, message)))
+    transporter.close()
+    return results.filter(Boolean).length
+  })
+  lastBatch = batch
+  return batch
 }
 
 function escapeHtml(value: string) {

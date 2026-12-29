@@ -1,7 +1,8 @@
 import "server-only"
+import { after } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { computeStatus, currentValues } from "@/lib/status"
-import { emailLayout, sendMail } from "@/lib/email"
+import { emailLayout, sendMany } from "@/lib/email"
 import { env } from "@/lib/env"
 import { UNITS } from "@/lib/config"
 import { districtName, fmt, formatDateTime, formatNumber, getDictionary } from "@/lib/i18n"
@@ -40,22 +41,29 @@ export async function recomputeDamStatus(damId: string, changedBy: string | null
   const { error } = await db.from("dams").update({ status: result.status, status_changed_at: now }).eq("id", damId)
   if (error) throw error
 
-  const emailsSent = await sendStatusAlerts({
-    dam,
-    district: dam.districts?.name ?? "",
-    from: dam.status,
-    to: result.status,
-    latest,
-    at: now,
-  })
+  const { data: event } = await db
+    .from("status_events")
+    .insert({
+      dam_id: damId,
+      from_status: dam.status,
+      to_status: result.status,
+      reason: result.source === "manual" ? "manual" : result.source === "rule" ? "rule" : "auto",
+      changed_by: changedBy,
+    })
+    .select("id")
+    .single()
 
-  await db.from("status_events").insert({
-    dam_id: damId,
-    from_status: dam.status,
-    to_status: result.status,
-    reason: result.source === "manual" ? "manual" : result.source === "rule" ? "rule" : "auto",
-    changed_by: changedBy,
-    emails_sent: emailsSent,
+  // The new status goes on the site first, then the emails go out.
+  after(async () => {
+    const sent = await sendStatusAlerts({
+      dam,
+      district: dam.districts?.name ?? "",
+      from: dam.status,
+      to: result.status,
+      latest,
+      at: now,
+    })
+    if (sent && event) await db.from("status_events").update({ emails_sent: sent }).eq("id", event.id)
   })
 
   return { changed: true, status: result.status }
@@ -75,8 +83,7 @@ async function sendStatusAlerts(opts: {
     (s) => s.district_ids.length === 0 || s.district_ids.includes(opts.dam.district_id),
   )
 
-  let sent = 0
-  for (const subscriber of recipients) {
+  const messages = recipients.map((subscriber) => {
     const dict = getDictionary(subscriber.language)
     const vars = {
       dam: opts.dam.name,
@@ -101,13 +108,12 @@ async function sendStatusAlerts(opts: {
       button: { label: dict.emailAlertView, url: `${env.siteUrl()}/dams/${opts.dam.id}` },
       footer: `<a href="${unsubscribeUrl}" style="color:#5b6675">${dict.emailUnsubscribe}</a>`,
     })
-    const ok = await sendMail({
+    return {
       to: subscriber.email,
       subject: fmt(dict.emailAlertSubject, vars),
       html,
       text: `${text}\n\n${dict.emailUnsubscribe}: ${unsubscribeUrl}`,
-    })
-    if (ok) sent += 1
-  }
-  return sent
+    }
+  })
+  return sendMany(messages)
 }

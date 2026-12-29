@@ -61,7 +61,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
     button: { label: "Choose a new password", url },
   })
   const sent = await sendMail({ to: email.data, subject: "Reset your Dam Status password", html, text })
-  if (!sent) return { error: "Email is not set up on this server yet, so the reset link could not be sent. Ask the super admin to reset your password." }
+  if (!sent) return { error: "The reset email could not be sent. Try again later, or ask the super admin to reset your password." }
   return done
 }
 
