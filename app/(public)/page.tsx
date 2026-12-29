@@ -2,7 +2,7 @@ import Link from "next/link"
 import { DamCard } from "@/components/public/dam-card"
 import { SubscribeForm } from "@/components/public/subscribe-form"
 import { StatusIcon, STATUS_STYLES } from "@/components/status-badge"
-import { getDamsWithLatest, getDistricts } from "@/lib/data/public"
+import { getPublicOverview } from "@/lib/data/public"
 import { emailConfigured } from "@/lib/email"
 import { STATUS_ORDER } from "@/lib/config"
 import { districtName, fmt, formatDateTime } from "@/lib/i18n"
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic"
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ district?: string }> }) {
   const { lang, dict } = await getI18n()
   const { district: districtFilter } = await searchParams
-  const [districts, allDams] = await Promise.all([getDistricts(), getDamsWithLatest()])
+  const { districts, dams: allDams } = await getPublicOverview()
 
   const counts = STATUS_ORDER.reduce(
     (acc, status) => ({ ...acc, [status]: allDams.filter((d) => shownStatus(d, d.latest) === status).length }),

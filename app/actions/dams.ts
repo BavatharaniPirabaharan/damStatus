@@ -1,10 +1,10 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { canManageDistrict, isSuperAdmin, requireDamAccess, requireProfile, requireSuperAdmin } from "@/lib/auth"
 import { recomputeDamStatus } from "@/lib/dam-service"
+import { refreshSite } from "@/lib/public-copy"
 import { FormError, handle, number, text } from "@/lib/form"
 import { suggestedRules } from "@/lib/status"
 import { MAX_IMAGE_BYTES, METRICS } from "@/lib/config"
@@ -12,10 +12,6 @@ import type { ActionState } from "@/components/action-form"
 import type { DamStatus, RuleMetric, RuleOperator } from "@/lib/types"
 
 const STATUSES: DamStatus[] = ["normal", "caution", "critical"]
-
-function refresh() {
-  revalidatePath("/", "layout")
-}
 
 function damFields(formData: FormData) {
   return {
@@ -73,7 +69,7 @@ export async function createDam(_prev: ActionState, formData: FormData): Promise
     return {}
   })
   if (result.error) return result
-  refresh()
+  refreshSite()
   redirect(`/admin/dams/${newId}?tab=status`)
 }
 
@@ -94,7 +90,7 @@ export async function updateDam(_prev: ActionState, formData: FormData): Promise
     const { error } = await createAdminClient().from("dams").update(updates).eq("id", damId)
     if (duplicateName(error)) throw new FormError("A tank with this name already exists in that district.")
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: "Tank details saved." }
   })
 }
@@ -104,7 +100,7 @@ export async function deleteDam(formData: FormData) {
   const damId = String(formData.get("dam_id") ?? "")
   const { error } = await createAdminClient().from("dams").delete().eq("id", damId)
   if (error) throw error
-  refresh()
+  refreshSite()
   redirect("/admin/dams")
 }
 
@@ -127,7 +123,7 @@ export async function setManualStatus(_prev: ActionState, formData: FormData): P
       .eq("id", damId)
     if (error) throw error
     await recomputeDamStatus(damId, profile.id)
-    refresh()
+    refreshSite()
     return { message: manual ? "Status set by hand. It stays until you switch back to automatic." : "Status is automatic again." }
   })
 }
@@ -150,7 +146,7 @@ export async function addRule(_prev: ActionState, formData: FormData): Promise<A
       .insert({ dam_id: damId, status, metric, operator, value, created_by: profile.id })
     if (error) throw error
     await recomputeDamStatus(damId, profile.id)
-    refresh()
+    refreshSite()
     return { message: "Rule added." }
   })
 }
@@ -163,7 +159,7 @@ export async function deleteRule(formData: FormData) {
   const { profile } = await requireDamAccess(rule.dam_id)
   await db.from("status_rules").delete().eq("id", ruleId)
   await recomputeDamStatus(rule.dam_id, profile.id)
-  refresh()
+  refreshSite()
 }
 
 export async function addSuggestedRules(formData: FormData) {
@@ -172,7 +168,7 @@ export async function addSuggestedRules(formData: FormData) {
   const rules = suggestedRules(dam).map((r) => ({ ...r, dam_id: damId, created_by: profile.id }))
   await createAdminClient().from("status_rules").insert(rules)
   await recomputeDamStatus(damId, profile.id)
-  refresh()
+  refreshSite()
 }
 
 export async function updateGates(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -195,7 +191,7 @@ export async function updateGates(_prev: ActionState, formData: FormData): Promi
       if (uErr) throw uErr
     }
     await recomputeDamStatus(damId, profile.id)
-    refresh()
+    refreshSite()
     return { message: "Gate positions saved." }
   })
 }
@@ -210,7 +206,7 @@ export async function addGate(_prev: ActionState, formData: FormData): Promise<A
     const { error } = await db.from("gates").insert({ dam_id: damId, label, sort_order: (count ?? 0) + 1 })
     if (duplicateName(error)) throw new FormError("This tank already has a gate with that name.")
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: `${label} added.` }
   })
 }
@@ -223,7 +219,7 @@ export async function renameGate(_prev: ActionState, formData: FormData): Promis
     const { error } = await createAdminClient().from("gates").update({ label }).eq("id", gateId)
     if (duplicateName(error)) throw new FormError("This tank already has a gate with that name.")
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: "Gate renamed." }
   })
 }
@@ -236,5 +232,5 @@ export async function deleteGate(formData: FormData) {
   if (!gate) return
   await db.from("gates").delete().eq("id", gateId)
   await recomputeDamStatus(gate.dam_id, null)
-  refresh()
+  refreshSite()
 }

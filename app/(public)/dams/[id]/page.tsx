@@ -6,7 +6,7 @@ import { GateList } from "@/components/public/gate-list"
 import { LevelChart } from "@/components/public/level-chart"
 import { LevelGauge } from "@/components/public/level-gauge"
 import { StatusBadge, StatusIcon, STATUS_STYLES } from "@/components/status-badge"
-import { getDamDetail, isUuid } from "@/lib/data/public"
+import { getPublicDam, isUuid } from "@/lib/data/public"
 import { UNITS } from "@/lib/config"
 import { districtName, fmt, formatDate, formatDateTime, formatNumber, formatRelative, formatShortDateTime } from "@/lib/i18n"
 import { shownStatus } from "@/lib/status"
@@ -18,14 +18,14 @@ export const dynamic = "force-dynamic"
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   if (!isUuid(id)) return {}
-  const detail = await getDamDetail(id)
+  const detail = await getPublicDam(id)
   return detail ? { title: detail.dam.name } : {}
 }
 
 export default async function DamPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!isUuid(id)) notFound()
-  const detail = await getDamDetail(id)
+  const detail = await getPublicDam(id)
   if (!detail) notFound()
 
   const { lang, dict } = await getI18n()

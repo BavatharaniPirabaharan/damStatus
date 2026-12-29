@@ -1,19 +1,15 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { requireSuperAdmin } from "@/lib/auth"
+import { refreshSite } from "@/lib/public-copy"
 import { FormError, handle, text } from "@/lib/form"
 import type { ActionState } from "@/components/action-form"
 import type { UserRole } from "@/lib/types"
 
 const PASSWORD_MIN = 8
 const BAN_FOREVER = "876000h"
-
-function refresh() {
-  revalidatePath("/", "layout")
-}
 
 function readRole(formData: FormData): UserRole {
   const role = text(formData, "role") ?? "admin"
@@ -69,7 +65,7 @@ export async function createUser(_prev: ActionState, formData: FormData): Promis
       await db.auth.admin.deleteUser(data.user.id)
       throw pErr
     }
-    refresh()
+    refreshSite()
     return { message: `${fullName} can now sign in with ${email}. Share the password with them privately.` }
   })
 }
@@ -107,7 +103,7 @@ export async function updateUser(_prev: ActionState, formData: FormData): Promis
       .update({ full_name: fullName, email, role, district_id: role === "admin" ? districtId : null, is_active: isActive })
       .eq("id", userId)
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: "Saved." }
   })
 }
@@ -133,7 +129,7 @@ export async function deleteUser(formData: FormData) {
     throw new Error("There must always be at least one active super admin.")
   }
   await db.auth.admin.deleteUser(userId)
-  refresh()
+  refreshSite()
 }
 
 export async function createDistrict(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -145,7 +141,7 @@ export async function createDistrict(_prev: ActionState, formData: FormData): Pr
     const { error } = await db.from("districts").insert({ name, sort_order: (count ?? 0) + 1 })
     if (error?.code === "23505") throw new FormError("That district already exists.")
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: `${name} added.` }
   })
 }
@@ -158,7 +154,7 @@ export async function renameDistrict(_prev: ActionState, formData: FormData): Pr
     const { error } = await createAdminClient().from("districts").update({ name }).eq("id", id)
     if (error?.code === "23505") throw new FormError("That district already exists.")
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: "Renamed." }
   })
 }
@@ -172,7 +168,7 @@ export async function deleteDistrict(_prev: ActionState, formData: FormData): Pr
     if (count) throw new FormError(`This district still has ${count} tank(s). Move or delete them first.`)
     const { error } = await db.from("districts").delete().eq("id", id)
     if (error) throw error
-    refresh()
+    refreshSite()
     return { message: "District deleted." }
   })
 }
@@ -180,5 +176,5 @@ export async function deleteDistrict(_prev: ActionState, formData: FormData): Pr
 export async function deleteSubscriber(formData: FormData) {
   await requireSuperAdmin()
   await createAdminClient().from("subscribers").delete().eq("id", String(formData.get("subscriber_id") ?? ""))
-  refresh()
+  refreshSite()
 }

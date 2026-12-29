@@ -29,6 +29,7 @@ export const OPERATORS: { value: RuleOperator; label: string }[] = [
   { value: "lt", label: "drops below" },
 ]
 
+export const PUBLIC_COPY_SECONDS = 60
 export const HISTORY_DAYS_PUBLIC = 30
 export const READINGS_PAGE_SIZE = 50
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024

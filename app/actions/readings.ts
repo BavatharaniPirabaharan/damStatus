@@ -1,9 +1,9 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { managedDistrictIds, requireDamAccess, requireProfile } from "@/lib/auth"
 import { recomputeDamStatus } from "@/lib/dam-service"
+import { refreshSite } from "@/lib/public-copy"
 import { FormError, handle, number, text } from "@/lib/form"
 import { parseReadings, type ParsedReading } from "@/lib/excel"
 import { saveReadings } from "@/lib/readings-service"
@@ -35,7 +35,7 @@ export async function addReading(_prev: ActionState, formData: FormData): Promis
     if (measured.every((v) => v === null)) throw new FormError("Fill in at least one measurement.")
 
     await saveReadings([reading], "manual", profile.id)
-    revalidatePath("/", "layout")
+    refreshSite()
     return { message: "Reading saved." }
   })
 }
@@ -48,7 +48,7 @@ export async function deleteReading(formData: FormData) {
   const { profile } = await requireDamAccess(reading.dam_id)
   await db.from("readings").delete().eq("id", readingId)
   await recomputeDamStatus(reading.dam_id, profile.id)
-  revalidatePath("/", "layout")
+  refreshSite()
 }
 
 export interface ImportState {
@@ -85,7 +85,7 @@ export async function processImport(_prev: ImportState, formData: FormData): Pro
     }
 
     const { saved } = await saveReadings(parsed.rows, "excel", profile.id)
-    revalidatePath("/", "layout")
+    refreshSite()
     return { stage: "done", fileName: file.name, saved, errors: parsed.errors }
   } catch (error) {
     console.error(error)
